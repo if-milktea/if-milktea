@@ -1,0 +1,43 @@
+name: ガラスを描き直す
+
+on:
+  schedule:
+    - cron: "17 18 * * *" # 毎日 3:17(日本時間)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: glass
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # 非公開リポジトリのコミットを数えるための、読み取り専用トークン
+      STATS_TOKEN: ${{ secrets.STATS_TOKEN }}
+    steps:
+      - name: トークンが未登録なら何もしない
+        if: env.STATS_TOKEN == ''
+        run: echo "::notice::STATS_TOKEN が未登録のため、描き直しを飛ばしました。"
+      - uses: actions/checkout@v4
+        if: env.STATS_TOKEN != ''
+      - uses: actions/setup-python@v5
+        if: env.STATS_TOKEN != ''
+        with:
+          python-version: "3.12"
+      - name: 集計して描く
+        if: env.STATS_TOKEN != ''
+        run: python scripts/build.py
+      - name: 変わっていれば反映する
+        if: env.STATS_TOKEN != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets README.md
+          git diff --cached --quiet || (git commit -m "ガラスを描き直す" && git push)
