@@ -437,19 +437,14 @@ README = """<div align="center">
 <img src="assets/glass-light.svg" width="100%" alt="コミットの記録を描いたステンドグラス">
 </picture>
 </div>
-
-<p align="center"><sub>
-ランプ＝言語の割合　吊りガラス＝曜日　欄間＝時間帯　窓＝日ごとのコミット（この一年）　脇窓＝月ごと（三年）<br>
-非公開リポジトリを含む集計です。毎日描き直しています。
-</sub></p>
 """
 
 PREVIEW = """<!doctype html><html lang="ja"><meta charset="utf-8"><title>プロフィール見本</title>
 <style>body{margin:0;font:12px/1.6 "Segoe UI","Noto Sans JP",sans-serif}
 section{padding:24px 16px}section>div{max-width:838px;margin:0 auto}img{width:100%;display:block}
 p{text-align:center;font-size:12px;margin:8px 0 0}.d{background:#0d1117;color:#8b949e}.l{background:#fff;color:#59636e}</style>
-<section class="d"><div><img src="assets/glass-dark.svg"><p>__LEGEND__</p></div></section>
-<section class="l"><div><img src="assets/glass-light.svg"><p>__LEGEND__</p></div></section></html>
+<section class="d"><div><img src="assets/glass-dark.svg"></div></section>
+<section class="l"><div><img src="assets/glass-light.svg"></div></section></html>
 """
 
 
@@ -464,7 +459,7 @@ def main():
     else:
         token = os.environ.get("STATS_TOKEN")
         if not token:
-            sys.exit("STATS_TOKEN が設定されていません。README の「更新のしくみ」を見てください。")
+            sys.exit("STATS_TOKEN が設定されていません。リポジトリの Secrets に登録してください。")
         st = collect(token)
     if a.dump_stats:
         Path(a.dump_stats).write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -474,8 +469,7 @@ def main():
         (ROOT / "assets" / f"glass-{name}.svg").write_text(render(st, Theme(name), today), encoding="utf-8", newline="\n")
     (ROOT / "README.md").write_text(README, encoding="utf-8", newline="\n")
     if a.preview:
-        legend_html = README.split("<sub>")[1].split("</sub>")[0].strip()
-        (ROOT / "preview.html").write_text(PREVIEW.replace("__LEGEND__", legend_html), encoding="utf-8", newline="\n")
+        (ROOT / "preview.html").write_text(PREVIEW, encoding="utf-8", newline="\n")
     print(f"commits={st['total']} days={len(st['days'])} repos={len(st['repo_commits'])} last={max(st['days'])}")
 
 
